@@ -16,20 +16,15 @@
   <div class="wrap hero-grid">
     <div>
       <h1><span>JSRF</span> <span>Randomizer</span></h1>
-      <p class="lead">Play Jet Set Radio Future again without knowing who you'll unlock, where a door leads or what's waiting behind it.</p>
       <p class="cta">
         <a class="button" href="https://github.com/yayodelariva/jsrf-randomizer/releases/download/v0.9-beta/JSRF_RANDO_v0.9_BETA_PATCHER.exe">Download v0.9 Beta</a>
         <span class="meta">Windows, 2.2 MB. You need your own copy of the game.</span>
       </p>
     </div>
-    <div class="seedcard">
-      <p>Need a seed for a race?</p>
-      <output id="seed" aria-live="polite">4eadf5b4</output>
-      <div class="seedbuttons">
-        <button type="button" id="roll">Roll</button>
-        <button type="button" id="copy">Copy</button>
-      </div>
-      <p class="small">The same seed with the same settings gives everyone the same game.</p>
+    <div class="discord">
+      <h2>JSRF Randomizer Discord</h2>
+      <p>Talk about your seeds, find people to race and get help with the randomizer.</p>
+      <a class="button" href="https://discord.gg/bdkSFfMgAa">Join the server</a>
     </div>
   </div>
 </header>
@@ -101,7 +96,7 @@
       <h2>Found a bug?</h2>
       <p><b>After a crash or freeze,</b> wait 10 seconds before you turn the game off, so it can save a log.</p>
       <p><b>If you're stuck but the game still runs,</b> hold <kbd>LT</kbd> + <kbd>RT</kbd> + <kbd>D-pad down</kbd> and press <kbd>B</kbd>.</p>
-      <p>Then close the game, open the patcher and use its log buttons. <a href="https://github.com/yayodelariva/jsrf-randomizer/issues">Report the bug on GitHub</a> with that logs folder, your seed and what you were doing.</p>
+      <p>Then close the game, open the patcher and use its log buttons. Send that logs folder, your seed and what you were doing <a href="https://discord.gg/bdkSFfMgAa">on Discord</a> or as a <a href="https://github.com/yayodelariva/jsrf-randomizer/issues">GitHub issue</a>.</p>
     </div>
   </section>
 
@@ -118,21 +113,8 @@
 <footer>
   <div class="wrap">
     <p>A free, unofficial fan project. It isn't made, endorsed or supported by SEGA. Jet Set Radio Future and its characters belong to SEGA.</p>
-    <p><a href="https://github.com/yayodelariva/jsrf-randomizer/releases">All versions</a></p>
+    <p><a href="https://discord.gg/bdkSFfMgAa">Discord</a> &nbsp; <a href="https://github.com/yayodelariva/jsrf-randomizer/releases">All versions</a></p>
   </div>
 </footer>
-<script>
-const out = document.getElementById('seed'), copy = document.getElementById('copy');
-function roll() {
-  out.textContent = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0');
-  copy.textContent = 'Copy';
-}
-document.getElementById('roll').addEventListener('click', roll);
-copy.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren(out); }
-});
-roll();
-</script>
 </body>
 </html>
