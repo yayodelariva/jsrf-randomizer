@@ -1,0 +1,11 @@
+# the game and anything built from it: never in git
+*.iso
+*.xbe
+extracted/
+out/
+setlists/
+JSRFQS/
+*.jsrfpatch
+*.exe
+__pycache__/
+*.pyc

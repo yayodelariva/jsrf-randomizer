@@ -1,0 +1,13 @@
+# 99th Street Chapter 2 spotlight fight (mssn0251), user marks 2026-11-13 (JSRF_DRONE_TOOL5 Fire marks, nodes only:
+# spotlight bases, no sweep points). mark  mission  x y z  label
+# light side = west (vanilla entry 12, group 1, 5 lights; 4 marks since 2026-12-05) -- share lightside.png
+# F1 -1448 120 -537 removed (user, 2026-12-05: in game at -1435, 120, -542.5)
+2 0251 -1086 79 -701 F2
+3 0251 -946 79 -1060 F3
+4 0251 -681 119 -961 F4
+5 0251 -1264 129 -1426 F5
+# dark side = east (vanilla entry 11, group 0, 4 lights) -- share darkside.png
+1 0251 575 130 -848 F1
+2 0251 1026 190 -1477 F2
+3 0251 1241 160 -1156 F3
+4 0251 1571 120 -872 F4

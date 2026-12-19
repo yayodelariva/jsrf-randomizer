@@ -1,0 +1,9 @@
+# Switch marks (user, 2026-11-04, allDevices.png; n = the list's number; n mission x y z angle)
+40 0655 2 425 48 172
+41 0655 0 233 0 327
+42 0655 0 -59 64 358
+43 0655 213 130 -548 353
+44 0655 -1153 97 -319 180
+45 0655 -1676 0 159 226
+# 46 0655 434 134 418 43   (left out: no ground for 134 units below, a prop like the Shibuya bus; user: stays out)
+47 0655 1065 30 -1161 92

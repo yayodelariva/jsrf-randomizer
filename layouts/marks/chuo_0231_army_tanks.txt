@@ -1,0 +1,9 @@
+# Position marks (user, MARK_TOOL, screenshot CHUOTANKS.png): Chuo Street (mission 0231, the Chapter 2 tank fight), new Army Tank spots
+# for Enemy fights (rando_ingame.py army_prep: with the 6 vanilla tanks, 12 spots).
+# n mission x y z angle  (the QS readout's values, integers)
+1 0231 4201 150 -187 100
+2 0231 3694 150 -202 310
+3 0231 3312 120 -55 280
+4 0231 2453 30 -188 230
+5 0231 2176 30 179 92
+6 0231 1676 30 -45 283

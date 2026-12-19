@@ -1,0 +1,33 @@
+# 0812 Zero Beat fight, user's marks (marks-Update.png, 2026-11-03): x y z (angle) tag
+17 -2 -806 F1
+17 -1 -1005 F2
+215 0 -1018 F3
+215 0 -819 F4
+413 -2 -811 F5
+418 -1 -1001 F6
+556 -2 -506 181 D1.1
+550 -2 -659 183 D1.2
+477 -2 -816 189 D1.3
+442 -1 -1039 183 D1.4
+# the claw guy, plain marks (marks-Update.png): x y z angle
+925 -2 -532 167
+1054 123 -721 132
+762 133 -851 263
+925 -2 -678 236
+726 152 -448 327
+684 70 -646 9
+523 -2 -635 9
+700 130 -814 149
+# the claw guy, user's edits after IG92 (x y z angle): mark 2, 3, 4
+1063.9 70 -679.9 101.8
+968.4 -2.0 -1027.7 3.7
+842.1 82.8 -897.9 257.6
+# the Terror Drones, replacing D1 above (DRONES.png): x y z angle tag
+926 -2 -394 5 D1.1
+930 -2 -134 0 D1.2
+933 -2 78 0 D1.3
+988 -2 279 38 D1.4
+565 -2 40 307 D2.1
+312 -2 98 279 D2.2
+146 -2 127 282 D2.3
+# D1.4 replaced by a chosen spot, not a mark: 1000 -2 -150

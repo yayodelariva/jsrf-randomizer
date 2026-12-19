@@ -1,0 +1,22 @@
+1 ICON "jsrfpatch.ico"
+1 24 "jsrfpatch.manifest"
+1 VERSIONINFO
+FILEVERSION 0,9,0,0
+PRODUCTVERSION 0,9,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "JSRF Randomizer patcher"
+      VALUE "ProductName", "JSRF Randomizer"
+      VALUE "ProductVersion", "0.9 Beta"
+      VALUE "FileVersion", "0.9"
+      VALUE "OriginalFilename", "jsrfpatch.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

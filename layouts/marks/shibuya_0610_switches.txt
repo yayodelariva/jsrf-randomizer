@@ -1,0 +1,14 @@
+# Switch marks (user, 2026-11-04, allDevices.png; n = the list's number; n mission x y z angle)
+# the first test's marks (deviceMarks.png, numbered 102-106), the bus mark removed
+102 0610 794 55 -847 4
+103 0610 720 50 -824 351
+104 0610 314 65 -977 176
+105 0610 201 60 -1136 16
+106 0610 -37 70 -1190 356
+1 0610 -141 80 -216 93
+2 0610 -143 80 -9 86
+3 0610 405 0 456 175
+4 0610 389 -2 184 87
+5 0610 715 0 268 177
+6 0610 714 150 -239 1
+7 0610 397 125 457 178
