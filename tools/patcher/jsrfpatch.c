@@ -2,7 +2,7 @@
  * extracted folder: a JSRF-Rando folder (default.xbe + Media: Xbox, Cxbx-Reloaded) or a JSRF-Rando.iso (xemu).
  * The patch (tools/patch_kit.py's format) is appended to this exe (tail: u64 offset, "JPKEXE01"), or a .jsrfpatch
  * file is given as the third argument. Plain C, no libraries but Windows' own:
- *   x86_64-w64-mingw32-gcc -O2 -mwindows -o jsrfpatch.exe jsrfpatch.c res.o -lcomctl32 -lcomdlg32 -lshell32 -lole32 -lgdi32
+ *   x86_64-w64-mingw32-gcc -O2 -mwindows -o jsrfpatch.exe jsrfpatch.c res.o -lcomctl32 -lshell32 -lole32 -luuid -lgdi32 -lwinhttp
  *
  *   Windows: a window (dragging the game onto the exe fills it in).
  *   Other systems (tests): jsrfpatch [--iso] [game folder or ISO] [output folder or ISO] [patch file]
@@ -1952,6 +1952,7 @@ static int get_logs(const char *src, const char *out, char *list, size_t list_n)
 #ifndef _WIN32
 static void gui_log(const char *text) { (void)text; }
 static void gui_progress(int permille) { (void)permille; }
+#include "update.c"
 
 int main(int argc, char **argv)
 {
@@ -1963,6 +1964,15 @@ int main(int argc, char **argv)
         int n = get_logs(argv[2], argc > 3 ? argv[3] : "JSRF-Rando logs", list, sizeof list);
         if (n < 0) { fprintf(stderr, "%s\n", err_msg); return 1; }
         printf("%d logs: %s\n", n, list);
+        return 0;
+    }
+    if (argc == 4 && !strcmp(argv[1], "--update")) {   /* (--update <GitHub's answer, a file> <version>: the update check's reading) */
+        static char js[1 << 20];
+        update_t u;
+        FILE *f = u_fopen(argv[2], "rb");
+        if (f) { js[fread(js, 1, sizeof js - 1, f)] = 0; fclose(f); }
+        if (update_read(js, argv[3], &u)) printf("newer: %s\n", u.ver);
+        else printf("nothing newer\n");
         return 0;
     }
     if (argc > 1 && !strcmp(argv[1], "--iso")) { iso_out = 1; argv++; argc--; }
@@ -1996,10 +2006,10 @@ int main(int argc, char **argv)
 #include <shobjidl.h>
 #include <shellapi.h>
 
-enum { ID_XBOX = 101, ID_XEMU, ID_PATH, ID_ISO, ID_FOLDER, ID_MAKE, ID_PROG, ID_STATUS, ID_LOG, ID_LOGS_XEMU, ID_LOGS_CXBX };
-enum { WM_RUN_LOG = WM_APP + 1, WM_RUN_PROGRESS, WM_RUN_DONE };
+enum { ID_XBOX = 101, ID_XEMU, ID_PATH, ID_ISO, ID_FOLDER, ID_MAKE, ID_PROG, ID_STATUS, ID_LOG, ID_LOGS_XEMU, ID_LOGS_CXBX, ID_UPDATE };
+enum { WM_RUN_LOG = WM_APP + 1, WM_RUN_PROGRESS, WM_RUN_DONE, WM_UPDATE };
 enum { ST_IDLE, ST_WORK, ST_OK, ST_ERR };
-static HWND hwnd_main, h_xbox, h_xemu, h_path, h_iso, h_folder, h_make, h_prog, h_status, h_log, h_logs_xemu, h_logs_cxbx;
+static HWND hwnd_main, h_xbox, h_xemu, h_path, h_iso, h_folder, h_make, h_prog, h_status, h_log, h_logs_xemu, h_logs_cxbx, h_update;
 static char *exe_self;   /* (the patcher's own path: the logs folder goes beside it) */
 static HFONT font_ui, font_bold, font_title;
 static int st_kind;
@@ -2007,6 +2017,7 @@ static char st_text[8192];
 static char run_game[PLEN];
 static wchar_t *W(const char *s) { return u_wide(s, 0); }   /* (UTF-8 -> UTF-16 for the window; malloc'd) */
 static int run_iso_out;
+#include "update.c"
 
 static void fit_status(void);   /* (below) */
 static void set_status(int kind, const char *text)
@@ -2184,6 +2195,7 @@ static HWND add(const wchar_t *cls, const char *text, DWORD style, int x, int y,
 }
 
 #define W_CLIENT 640
+#define UPDATE_W 170   /* (the header's "v1.0 is out!" button) */
 /* a label's height for width w in font f, wrapped as the STATIC control wraps it (user 2026-12-02: "(You can also drag
  * ...) or paste its path into the" was cut off: every label had a fixed one-line height, so a long one, or a bigger
  * Windows font, lost its end) */
@@ -2334,7 +2346,9 @@ static void make_controls(void)
 {
     int x = MARGIN, w = W_CLIENT - 2 * MARGIN, y = 14;
     int ix = x + PAD, iw = w - 2 * PAD;   /* (a card's inside) */
-    h_title = label(title_s, x + 4, &y, w - 8, font_title, 2);
+    h_update = add(L"BUTTON", "", BS_PUSHBUTTON | WS_TABSTOP, x + w - UPDATE_W, 10, UPDATE_W, 30, ID_UPDATE, font_bold);
+    ShowWindow(h_update, SW_HIDE);   /* (update.c shows it) */
+    h_title = label(title_s, x + 4, &y, w - 8 - UPDATE_W - 8, font_title, 2);
     h_sub = label("Makes the Randomizer from your own Jet Set Radio Future (USA, Europe or Japan). Your game isn't changed.",
                   x + 4, &y, w - 8, font_ui, 12);
     head_h = y;
@@ -2480,6 +2494,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         case ID_MAKE: start_run(); return 0;
         case ID_LOGS_XEMU: logs_button(0); return 0;
         case ID_LOGS_CXBX: logs_button(1); return 0;
+        case ID_UPDATE: update_button(); return 0;
         }
         break;
     case WM_DROPFILES: {
@@ -2490,6 +2505,7 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         DragFinish((HDROP)wp);
         return 0;
     }
+    case WM_UPDATE: update_show(); return 0;
     case WM_RUN_LOG: {
         int n = GetWindowTextLengthW(h_log);
         SendMessageW(h_log, EM_SETSEL, n, n);
@@ -2638,6 +2654,7 @@ int main(int argc, char **argv)
     if (wargv && wargc > 1) SetWindowTextW(h_path, wargv[1]);   /* (the game dragged onto the exe) */
     DragAcceptFiles(hwnd_main, TRUE);
     ShowWindow(hwnd_main, SW_SHOW);
+    update_start();
     MSG msg;
     while (GetMessageW(&msg, 0, 0, 0) > 0) {
         if (IsDialogMessageW(hwnd_main, &msg)) continue;
