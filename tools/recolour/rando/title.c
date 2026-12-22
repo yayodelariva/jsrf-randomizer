@@ -182,14 +182,19 @@ __attribute__((thiscall)) void rando_save_spot(u8 *save, u32 k)
 /* Fast cans in cop fights (user, 2026-11-12: "only randomized fights", 10 s, always on): in a run with Cop fights
  * Random, while the mission is one of rd_fights (the fights mission_fights edits), game slot 0x19f (the yellow / blue
  * cans' respawn in seconds; the next mission load sets it back from its header's +24) = 10 every frame. Before
- * debug_frame, so the Debugging Settings' Fast can respawn (1 s) still wins */
+ * debug_frame, so the Debugging Settings' Fast can respawn (1 s) still wins.
+ * The FRZ boss fight 0751 too (user, 2026-12-18; jets in vanilla, no foot units, so not in rd_fights), with Cop fights or Bosses randomized */
 #define FIGHT_CAN_SECS 10
 static void fight_cans(int title)
 {
     u8 *g = GAME_PTR;
-    if (title || !g || !rando_cur.active || !rando_cur.opt[F_FIGHTS])
+    if (title || !g || !rando_cur.active)
         return;
     u32 m = cur_mission();
+    if (m == 751 && (rando_cur.opt[F_FIGHTS] || rando_cur.opt[F_BOSSPOOL]))
+        *(u32 *)(g + 0x7868 + 4 * 0x19f) = FIGHT_CAN_SECS;
+    if (!rando_cur.opt[F_FIGHTS])
+        return;
     if (m == 750)   /* (user, 2026-11-17: not in the FRZ devices mission 0750, though its soldiers make it a fight) */
         return;
     for (int i = 0; i < 128 && rd_fights[i].mission != 0xFFFF; i++)

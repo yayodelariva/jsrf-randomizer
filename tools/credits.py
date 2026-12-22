@@ -35,7 +35,7 @@ BR = 4                                   # (DXT block rows)
 TITLE = [("JSRF Randomizer", 1.6), ("by YayodelaRiva", 1.25)]   # (text, scale of the name size)
 MESSAGE = ["This project wouldn't have been possible", "without the help and support of all of you!"]
 NAMES = ["chein405", "Fatalr0ck", "Silent Lumina", "B3nkh0", "olo_ili", "JonIsDifferent", "Miku_ds", "Beee231",
-         "ycarcomed", "7thAce", "Fusecv", "Neodos", "DigitalDuck", "basedsaiya", "wiisports", "Merihel"]    # (drawn sorted, ignoring case)
+         "ycarcomed", "7thAce", "Fusecv", "Neodos", "DigitalDuck", "basedsaiya", "wiisports", "Merihel", "SlowCream"]    # (drawn sorted, ignoring case)
 COLS = 4                                 # (names per row, in alphabetical order left to right, top to bottom)
 NAME_SCALE = 0.7                         # (the supporters' size against the roll's names; smaller = more fit, user 2026-12-14)
 

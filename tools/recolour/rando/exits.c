@@ -462,6 +462,16 @@ static void unrail_arm(void)
     unrail_until = rd_frame_no + UNRAIL_FRAMES;
 }
 
+/* a mission file is read (rando_mission): the door's rail end is over. UNRAIL_FRAMES also ran through the load (rd_frame_no counts
+ * there), so after a quick one it was still armed on arrival: FRZ's only door [39] (0850 / 0950 sp 4, x 42.2) skates you in along
+ * halfpipe rail 60 (x 42.25); thrown off it you drop into the channel under the platform, and the arrival's auto-skate (controller
+ * mode 5: no pad, no timeout, ends only near its target) never gets there (player report 2026-12-20, seed 9ad01eb9, v0.9 Beta) */
+void unrail_drop(void)
+{
+    unrail_until = rd_frame_no;
+    rd_norail = 0;
+}
+
 void rando_action(u8 *ctrl)
 {
     if (rd_norail && (int)(rd_frame_no - norail_until) >= 0)
@@ -652,6 +662,17 @@ static void mission_guides(const struct rando_run *r, u8 *d, u32 m)
             kind = rd_guide_kind[rd_slots[q].stage & 63];
         if (kind != 23 && rd_slot_kind[q] != 0xFF)
             kind = rd_slot_kind[q];
+        for (int g = 0; kind == 23 && s < RD_SLOTS && g < RD_STORIES && rd_stories[g].ci != 0xFF; g++) {
+            /* (a door holding a story exit into a level outside its chapter names that level, as door_exit sends it
+             * there: Ch7 Sewage [26] -> FRZ in Per chapter showed no entry and no map name, user 2026-12-20) */
+            const struct rd_story *y = &rd_stories[g];
+            u32 vp = y->v < RD_SLOTS ? rd_slots[y->v].vpair : 0xFF;
+            if (y->ci != ci || vp >= RD_SLOTS || story_any(r, y) || story_door(r, y, link) != s)
+                continue;
+            kind = rd_guide_kind[rd_slots[vp].stage & 63];
+            if (kind != 23 && rd_slot_kind[vp] != 0xFF)
+                kind = rd_slot_kind[vp];
+        }
         if (rd_guides[i].pad)   /* (a pause-map label: kind 12 + the arrow's, none = 0: exitshuffle.gate_point_sites) */
             kind = kind == 23 ? 0 : 12 + kind;
         wr32le(d + rd_guides[i].off, kind);
@@ -694,7 +715,7 @@ u32 rando_exit(u8 *obj, u32 k)
     u32 m = cur_mission();
     if (!recs || k >= *(u32 *)(ms + 0x198))
         return k;
-    if (m == 890 && k == 0)   /* (IGT Timer: Zero Beat's final fight won (0890's only exit 0: end 230 on the win) = the run's end) */
+    if (m == 890 && k == 0)   /* (IGT Timer: Zero Beat's final fight won (0890's only exit 0: end 230 on the win) = the run's end; igt_final stopped it already at the boss's defeat) */
         rando_cur.igt |= 0x80000000u;
     u8 *rec = recs + 68 * k;
     door_exit(obj, rec, m, k);   /* (Vanilla too: the doors the build opened bring you back)*/

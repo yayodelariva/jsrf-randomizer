@@ -173,6 +173,17 @@ def enemy_loads(d, kinds, lroom):
             struct.pack_into("<I", d, LOAD_DIR + 4, lc)
 
 
+def in_a_group(d, e):
+    """rando.c in_a_group: is spawn entry e in one of the mission's groups (+92)? Only groups spawn (action 162): 0251's two
+    cop squads and 0451's four are in none, so their files would only fill the memory (99th Street's crash, 2026-12-19)."""
+    go, gn = struct.unpack_from("<2I", d, 92)
+    for g in range(gn):
+        lst, c = struct.unpack_from("<2I", d, go + 8 * g)
+        if e in struct.unpack_from(f"<{c}I", d, lst):
+            return True
+    return False
+
+
 def fights_apply(seed, opt, d, m):
     """rando.c mission_fights: each foot squad / gun unit's kind and size."""
     fe = next((f for f in tables()["fights"] if f[0] == m), None)
@@ -193,7 +204,8 @@ def fights_apply(seed, opt, d, m):
         if kind in (24, 25) and mode != 0:
             kind = 24 + r.below(2)
             struct.pack_into("<I", d, eo, kind)
-            used.add(kind)
+            if in_a_group(d, e):
+                used.add(kind)
             continue
         k = FOOT_POOL[r.below(7)]   # (Hayashi back in the draw: user, after IG53; IG51-53 left him out)
         size = 1 + r.below(5)
@@ -221,5 +233,6 @@ def fights_apply(seed, opt, d, m):
                 struct.pack_into("<I", d, room + 28 * q + 24, 3)
             struct.pack_into("<I", d, eo, k)
             struct.pack_into("<2I", d, eo + 12, size, room)
-        used.add(k)
+        if in_a_group(d, e):
+            used.add(k)
     enemy_loads(d, used, lroom)

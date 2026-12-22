@@ -9,6 +9,9 @@ enum { F_STARTER, F_UNLOCKS, F_BILLBOARDS, F_OUTFITS, F_CANS, F_SOULS, F_TAPE,
 #define RD_SITES 1536   /* (1134 with the races, racebattle.py, 2026-11-11); (871 with Roboy's spots (SITE_CREW), 2026-10-31; 537 with SITE_FREE, IG59j; 645 with the VS tag battles + flag battles, IG59o; 804 with the gangs' SITE_FREE) */
 #define RD_POOL 24
 
+#define FRZ_HARD_BASE 225   /* (the FRZ devices' timers on Difficulty Hard: 1 = 3:45 ... 16 = 5:00, 5 s a device, user 2026-12-20; mission_switches, the spoiler) */
+#define FRZ_HARD_STEP 5
+#define FRZ_TIME(r, secs, n) ((r)->opt[F_DIFF] ? FRZ_HARD_BASE + FRZ_HARD_STEP * ((n) - 1) : (secs)[n])
 struct rando_run { u32 active, seed; u8 opt[RD_OPTS]; u8 tag_mark[16]; u32 igt, igt_skip; };   /* igt_skip (version 14, v0.9): the part of igt added for skipped cutscenes */   /* igt (version 13, v0.8): the run's in-game time in game updates (rando_igt), bit 31 = stopped (the final boss beaten) */   /* tag_mark: per tag level the last chapter its save entries were cleared in */
 
 /* build tables */

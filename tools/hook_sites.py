@@ -26,7 +26,7 @@ VANILLA = os.path.join(ROOT, "extracted", "default.xbe")
 QS = os.path.join(ROOT, "JSRFQS", "default_quicksave7.xbe")
 # (name, base XBE, the build's XBE): a vanilla-XBE build of each mod
 STANDARD = (
-    ("rando", VANILLA, "out/layouts/RANDO_V09_beta_release/default.xbe"),
+    ("rando", VANILLA, "out/layouts/RANDO_V091_beta_release/default.xbe"),
 )
 MERGE = 8   # (changed bytes this close together count as one site)
 

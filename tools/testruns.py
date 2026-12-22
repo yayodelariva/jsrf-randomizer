@@ -129,6 +129,29 @@ def jet_points(xbe_data):
     return {m: ranks(xbe_data, m)[4] for m, md, _ in runs() if md == 1}
 
 
+# The randomizer's Jet requirements (user 2026-12-21, harder than vanilla): {run: Jet, seconds (points for Jet Tech)}. Every
+# rank of the run moves by the same ratio as its Jet (user: "scale all ranks"). Dash: Chuo 3211, Dogenzaka 3212, Kibogaoka
+# 3222, Bottom Point 3223, Sky Dinosaurian 3231, Highway Zero 3233; Flag: Shibuya 3310, Hikage 3313, Rokkaku-dai 3320,
+# Sewage 3321, Fortified 3324, 99th 3330, Skyscraper 3334; Graffiti: Shibuya 3010, Chuo 3011, Dogenzaka 3012, Hikage 3013,
+# Rokkaku-dai 3020, Sewage 3021, Kibogaoka 3022, Bottom Point 3023, Fortified 3024, 99th 3030, Sky Dinosaurian 3031,
+# Highway Zero 3033, Skyscraper 3034.
+RANDO_JET = {"3010": 175, "3011": 160, "3012": 130, "3013": 239, "3020": 150, "3021": 230, "3022": 69, "3023": 95, "3024": 195,
+             "3030": 175, "3031": 128, "3033": 95, "3034": 109,
+             "3211": 95, "3212": 90, "3222": 105, "3223": 92, "3231": 70, "3233": 63,
+             "3310": 61, "3313": 172, "3320": 105, "3321": 78, "3324": 50, "3330": 115, "3334": 46}
+
+
+def rando_ranks(xbe_data, mission):
+    """A Test Run's 5 thresholds with RANDO_JET: vanilla's times x (new Jet / vanilla Jet), whole seconds (points for Jet Tech,
+    rounded to 1000), Jet exactly as given."""
+    v = ranks(xbe_data, mission)
+    jet = RANDO_JET[mission]
+    step = 1000 if mission[1] == "1" else 1
+    out = [round(x * jet / v[4] / step) * step for x in v[:4]] + [jet]
+    assert all(a > b for a, b in zip(out, out[1:])) if mission[1] != "1" else all(a < b for a, b in zip(out, out[1:])), out
+    return out
+
+
 def set_ranks(xbe_data, mission, values):
     """XBE bytes with a Test Run's 5 thresholds replaced (seconds, or points for Jet Tech)."""
     from challenge_names import Text

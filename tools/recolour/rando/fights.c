@@ -10,6 +10,20 @@ static const u8 foot_pool[7] = { 0, 3, 4, 5, 24, 25, 1 };
 
 static int is_foot(u32 k) { return k == 0 || k == 3 || k == 4 || k == 5 || k == 24 || k == 25; }
 
+/* is spawn entry e in one of the mission's groups (+92)? Only groups spawn (action 162): 0251's two cop squads and
+ * 0451's four are in none, so their files would only fill the memory (99th Street's crash, seed 6d18e8fd, 2026-12-19) */
+static int in_a_group(const u8 *d, u32 e)
+{
+    u32 go = rd32le(d + 92), gn = rd32le(d + 96);
+    for (u32 g = 0; g < gn; g++) {
+        u32 l = rd32le(d + go + 8 * g), c = rd32le(d + go + 8 * g + 4);
+        for (u32 i = 0; i < c; i++)
+            if (rd32le(d + l + 4 * i) == e)
+                return 1;
+    }
+    return 0;
+}
+
 static void mission_fights(const struct rando_run *r, u8 *d, u32 m)
 {
     if (!r->opt[F_FIGHTS])
@@ -32,7 +46,8 @@ static void mission_fights(const struct rando_run *r, u8 *d, u32 m)
         if ((kind == 24 || kind == 25) && mode != 0) {
             kind = 24 + below(2);
             wr32le(en, kind);
-            used |= 1u << kind;
+            if (in_a_group(d, e))
+                used |= 1u << kind;
             rd_fight_edits++;
             continue;
         }
@@ -67,7 +82,8 @@ static void mission_fights(const struct rando_run *r, u8 *d, u32 m)
             wr32le(en + 12, size);
             wr32le(en + 16, room);
         }
-        used |= 1u << k;
+        if (in_a_group(d, e))
+            used |= 1u << k;
         rd_fight_edits++;
     }
     /* the enemy files the new kinds need */

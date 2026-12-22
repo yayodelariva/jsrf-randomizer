@@ -73,13 +73,42 @@ def garam_void_one(t, read, m):
     t["rooms"][m] = bytes(d)
 
 
+# the sewers' other ways in (start points 8 = the Bottom Point, 9, 10): each a tunnel 72 wide (floor 10, ceiling 120 [V data]) into the
+# main hall: (x, z min, z max, the way in along x)
+GARAM_GATES = ((-30.0, 114.0, 186.0, 1), (-30.0, 294.0, 366.0, 1), (665.0, 204.0, 276.0, -1))
+
+
+def garam_start_prep(t):
+    """Garam's Handplant tutorial from every entrance (user, 2026-12-18): 0360 starts it when the player falls through zone 5,
+    flat over the halfpipe (x -310..-59, z -646..-278, y -43): sure from Rokkaku (start point 7, into the pipe), missed from the
+    other doors (shuffled Level exits). A gate across each of their tunnels does the same: its own condition 1, a copy of zone
+    5's node (+0x328 -> -0x328, +0x330; so the first one crossed is the only one) right after it, in its node group."""
+    from events import ON, enable_new_zones, grow_block, nodes
+    from mission_extras import ZONE_DIR, ZONE_SIZE, zones
+    from tagmove import orient
+    d = bytearray(t["rooms"]["0360"])   # (garam_void_prep's)
+    src = [n for n in nodes(d) if n["block"] == 380 and n["type"] == 1 and n["args"][2] == 5]
+    assert len(src) == 1 and src[0]["A"] == [0x328 | ON] and len(zones(d)) == 7, "0360 isn't vanilla here"
+    quads = [orient([(x, -40.0, z0), (x, -40.0, z1), (x, 160.0, z1), (x, 160.0, z0)], (-way, 0.0, 0.0))
+             for x, z0, z1, way in GARAM_GATES]
+    first = grow_block(d, ZONE_DIR, ZONE_SIZE, [struct.pack("<12f", *[v for c in q for v in c]) for q in quads])
+    recs = []
+    for i in range(len(quads)):
+        rec = bytearray(d[src[0]["offset"]:src[0]["offset"] + 84])
+        struct.pack_into("<i", rec, 28, first + i)   # (args[2])
+        recs.append(bytes(rec))
+    grow_block(d, 380, 84, recs, at=src[0]["index"] + 1)
+    enable_new_zones(d)
+    t["rooms"]["0360"] = bytes(d)
+
+
 def tech_prep(t):
     """"Fast Jet Tech"'s thresholds (rando.c tech_check: a Jet Tech run ends at its Jet score; spec "test_ranks"
     patches them, spec "test_ranks")."""
-    from testruns import jet_points
+    from testruns import jet_points, RANDO_JET
     xd = open(os.path.join(ROOT, "extracted", "default.xbe"), "rb").read()
     test_ranks = OPTIONS.value("test_ranks")
-    t["jet_tech"] = {m: test_ranks[m][4] if m in test_ranks else v for m, v in jet_points(xd).items()}
+    t["jet_tech"] = {m: test_ranks[m][4] if m in test_ranks else RANDO_JET.get(m, v) for m, v in jet_points(xd).items()}
 
 
 FIGHT_WON = 0x99   # (the chapter's "a fight was won" flag, bank 1: every fight win sets it; vanilla.md)

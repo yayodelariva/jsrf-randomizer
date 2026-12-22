@@ -72,11 +72,11 @@ static void xmus_probe(void)
 
 /* Streamer mode (F_STREAMER, user 2026-11-18): no setlist or song with a copyrighted track (the user's
  * copyrightsongs.txt). xmus_cr: the expanded files with one, by pair (a C / D or E / F file plays its partner's half
- * too); cr_bgm: vanilla BGM ids with one (the Garage songs; the vanilla setlists: s_set_02a / b, 05a / b, 08a / b (user, 2026-11-18)) */
+ * too); cr_bgm: vanilla BGM ids with one (the Garage songs; the vanilla setlists: s_set_02a / b, 05a / b, 08a / b (user, 2026-11-18), 09a / b) */
 #define XMUS_CLEAN (1u << 2 | 1u << 3 | 1u << 10 | 1u << 11 | 1u << 28 | 1u << 29 | 1u << 30 | 1u << 31)   /* (01e/f, 03e/f, 09c/d, 09e/f) */
 static const u32 xmus_cr = ~XMUS_CLEAN;
-static const u8 cr_bgm[] = { 0x1a, 0x1f, 0x22, 0x29, 0x2f, 0x3e, 0x3f, 0x41, 0x42, 0x47, 0x48 };   /* (aisle10, birthday, intent, model; the setlists
-                                                                                * with them (the user's song list.txt): s_set_02a / b, 05a / b, 08a / b; set_04, the
+static const u8 cr_bgm[] = { 0x1a, 0x1f, 0x22, 0x29, 0x2f, 0x3e, 0x3f, 0x41, 0x42, 0x47, 0x48, 0x49, 0x4a };   /* (aisle10, birthday, intent, model; the setlists
+                                                                                * with them (the user's song list.txt): s_set_02a / b, 05a / b, 08a / b, 09a / b (intent: found in the audio, 2026-12-18); set_04, the
                                                                                 * Sewage setlist, has aisle 10 (user, 2026-11-26)) */
 
 static int bgm_cr(int id)

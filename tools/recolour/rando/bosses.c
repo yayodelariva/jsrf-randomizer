@@ -4,7 +4,8 @@
  * boss fights 0231 (Hayashi, Chuo's wave 2), 0514 (the Terror Drone), 0751 (the FRZ jets), 0890 (Akumu) get one of
  * Hayashi, the drone, the jets, Akumu, the claw guy, the flame chick. The build appends every pool boss fitted to each
  * arena and a group list per pick (rd_bs). At the read: the boss group = the pick's list (the fight's extras kept), its
- * "all gone" checks (condition 10, 0514 / 0751) become "all beaten" (13: a beaten body may stay), the vanilla boss's
+ * "all gone" checks (condition 10, 0514 / 0751) and Hikage's "one gone" (15, 0451: the group's first object
+ * released; Akumu's body stays, player report 2026-12-20) become "all beaten" (13: a beaten body may stay), the vanilla boss's
  * enemy file becomes the pick's (or the pick's is added, or the dropped one goes when the fight loads the pick's
  * already), Akumu's leash = the arena's (rd_akumu_leash: the XBE's compare and clamp read it, recolour.py).
  * BS1 = the bench (spec "boss_bench", rd_boss_bench): LT + RT + D-pad left / right = the boss of the next fresh read of

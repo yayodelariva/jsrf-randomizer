@@ -24,7 +24,7 @@ A boss in another boss mission's wave keeps its HP bar and the story's beaten ch
 pool boss fitted to each arena (ARENAS: a flood fill of the stage's collision from the fight's spot, 40-unit cells, a
 step under 15 high, no wall between cells 20 up) and a group list per pick; rando.c mission_bosses points the boss
 group at the pick's list, swaps the vanilla boss's enemy file for the pick's (it adds one where none goes), turns the
-stadium's and FRZ's "all gone" (condition 10) into "all beaten" (13: a beaten body may stay) and sets Akumu's leash
+stadium's and FRZ's "all gone" (condition 10) and Hikage's "one gone" (15) into "all beaten" (13: a beaten body may stay) and sets Akumu's leash
 (rd_akumu_leash: the XBE's compare and clamp read it, recolour.py AKUMU_LEASH_*).
 
 Per boss in an arena (fit):
@@ -473,8 +473,10 @@ def prep(t, cur, read):
         for p, (k, n) in picks.items():
             mem = keep + list(range(first + k, first + k + n))
             lists[p] = (append(d, struct.pack(f"<{len(mem)}I", *mem)), len(mem))
-        # (the boss group's "all gone" checks: rando.c makes them "all beaten" for another boss)
-        conds = [nd["offset"] + 16 for nd in nodes(d) if nd["block"] == 380 and nd["type"] == 10 and nd["args"][1] == group]
+        # (the boss group's "all gone" checks (10) and Hikage's "one gone" (15, 0451 only: [V code] fn_c06d0 = the
+        # member's object gone or +0xa4 & 0x10000, which only the spotlights set): rando.c makes them "all beaten" (13)
+        # for another boss: a beaten body that stays (Akumu) passes neither (player report 2026-12-20, seed f6191f14)
+        conds = [nd["offset"] + 16 for nd in nodes(d) if nd["block"] == 380 and nd["type"] in (10, 15) and nd["args"][1] == group]
         assert len(conds) <= 2
         if m in GRID_MISSIONS:   # (Hayashi's grid: none there)
             F.build_nav(d, grid_boxes(ar))

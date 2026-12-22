@@ -17,6 +17,7 @@ from asm import rel
 from build_options import OPTIONS
 from cache_tbl import CACHE_DIR, bypass_tables, read_tbl
 from exits import make_iso
+from mission_header import MISSION_DIR
 from test_iso import SRC_ISO, open_spec
 from trails import items
 from xbe import Xbe
@@ -69,6 +70,14 @@ def fixed_edits(qs):
     return edits
 
 
+def set_rando_ranks(xbe):
+    """The randomizer's Jet requirements (testruns.RANDO_JET, every build)."""
+    data = open(xbe, "rb").read()
+    for m in testruns.RANDO_JET:
+        data = testruns.set_ranks(data, m, testruns.rando_ranks(data, m))
+    open(xbe, "wb").write(data)
+
+
 def set_test_ranks(xbe, ranks):
     """Quick tests: lower rank thresholds."""
     data = open(xbe, "rb").read()
@@ -96,8 +105,29 @@ class Files:
         self.add(iso_path, local)
 
 
+def tag_mesh_sizes(data):
+    """A mission .dat's (vertices, indices), all of its sprayed graffiti together (graffiti_tags.md 2)."""
+    o, verts, indices = 0, 0, 0
+    while struct.unpack_from("<i", data, o)[0] >= 0:
+        verts += struct.unpack_from("<I", data, o + 248)[0]
+        indices += struct.unpack_from("<I", data, o + 264)[0]
+        o += struct.unpack_from("<I", data, o + 4)[0]
+    return verts, indices
+
+
+def tag_buffers_check(dats):
+    """Every mission's .dat, as shipped, fits the loader's smaller buffers (recolour.py TAG_VERTS)."""
+    files = {os.path.basename(p): p for p in glob.glob(os.path.join(MISSION_DIR, "mssn*.dat"))}
+    files.update({f"mssn{m}.dat": p for m, p in dats.items()})
+    for name, path in files.items():
+        verts, indices = tag_mesh_sizes(open(path, "rb").read())
+        if verts >= recolour.TAG_VERTS or indices >= recolour.TAG_INDICES:
+            raise SystemExit(f"{name}: {verts} vertices, {indices} indices: over recolour.py TAG_VERTS / TAG_INDICES")
+
+
 def shipped_files(spec, t, dats, out_dir):
     f = Files(out_dir)
+    tag_buffers_check(t["dats"])
     for m, data in sorted(t["rooms"].items()):
         f.write(f"Media/Mission/mssn{m}.bin", f"mssn{m}.bin", data)
     for m, local in sorted(t["dats"].items()):
@@ -141,6 +171,7 @@ def build(spec_path):
         "fill": fill, **{k: spec.get(k) for k in TEST_SPEC}, **{k: OPTIONS.on(k) for k in TEST_OPTIONS}})
     symmap(name, label)   # (tools/crashread.py: our functions' names in CRASH / FREEZE / STATE.TXT)
     edit_xbe(xbe, fixed_edits(qs))
+    set_rando_ranks(xbe)
     if OPTIONS.value("test_ranks"):
         set_test_ranks(xbe, OPTIONS.value("test_ranks"))
     extra = shipped_files(spec, t, dats, out_dir)

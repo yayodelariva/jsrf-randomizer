@@ -45,6 +45,8 @@ void rando_mission(u8 *obj)
     rd_cur_mission = buf ? used : 0xFFFF;
     rd_cur_raw = m;
     rd_tech_done = 0;
+    extern void unrail_drop(void);
+    unrail_drop();   /* (a door's rail end never reaches the next level's arrival) */
     extern u32 rd_gw_armed_reset(void);
     rd_gw_armed_reset();
     /* (the Terror Drone beaten (state 8, fn_e9e20): after 60 frames it becomes its wreck model at a fixed spot of 0514's

@@ -528,6 +528,17 @@ RANDO_BYTES += ((0x3a556, "81f900040000", "81f900050000"),       # tank_bit_set:
                 (0x3a5cd, "c744241020000000", "c744241028000000"),   # 0x28 words
                 (0x3b2f9, "8dbe1c2a0000", "8dbefc290000"),       # New Game: lea edi,[esi+0x29fc]
                 (0x3b2ff, "b920000000", "b928000000"))           # mov ecx,0x28
+# TAG_VERTS / TAG_INDICES (player report, 2026-12-21, seed 4c6ad9f1: a crash back in 0250 after 0251's fights):
+# the sprayed graffiti's loader (a mission .dat, resource 0x1d, fn_30850) collects its meshes in two temporary buffers of a
+# fixed size (fn_42cc0): 0x10000 vertices x 32 = 2 MB + 0x40000 indices x 2 = 512 KB. The next mission's .dat loads while
+# the old level's enemy files are still there; when a buffer doesn't fit, every mesh is skipped, the file counts as loaded,
+# and the first tag's update reads its null mesh (0x4019f). No .dat comes near those sizes (vanilla's most: 14726 vertices,
+# 52551 indices; ours 18280 / 68100; rando/build.py checks each): 768 KB + 160 KB. A mesh past the limits is left out (fn_42d80)
+TAG_VERTS, TAG_INDICES = 0x6000, 0x14000
+RANDO_BYTES += ((0x42cd1, "6800002000", "68" + struct.pack("<I", TAG_VERTS * 32).hex()),      # push the vertices' bytes
+                (0x42ce5, "6800000800", "68" + struct.pack("<I", TAG_INDICES * 2).hex()),     # push the indices' bytes
+                (0x42d9b, "3d00000100", "3d" + struct.pack("<I", TAG_VERTS).hex()),           # fn_42d80: cmp eax,vertices
+                (0x42da6, "81fd00000400", "81fd" + struct.pack("<I", TAG_INDICES).hex()))     # cmp ebp,indices
 CELL_SITE = (0x115b54, "833f000f84b0010000", 0x115b5d, 0x115d0d)   # cmp [edi],0; je next; on; next
 
 

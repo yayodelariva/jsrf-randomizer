@@ -5,7 +5,7 @@
  * [V code] as the speedrun IGT mod (fusecavator's "Loadless IGT 2.1", executable.md): one count per game update, fn_123e0
  * (the main loop fn_13a80 calls it once a loop; hooked at 0x12418 as the mod: the QS XBE patches the loop's call), when the game object is in any of the
  * states +0x40 (pause), +0x44, +0x148, +0x14c, +0x150, +0x7820; its +0x48 / +0x4c states (loading) aren't counted.
- * Counted for every run (rando_cur.igt, bit 31 = stopped by rando_exit at 0890's exit 0), shown when the run's IGT Timer
+ * Counted for every run (rando_cur.igt, bit 31 = stopped: igt_final, or rando_exit at 0890's exit 0; off again when a save is loaded), shown when the run's IGT Timer
  * is Top right (above the stamina bar) or Bottom left (as the speedrun mod), in the game's font (IGT1 also had the race
  * timer's own digits, "Game HUD": user 2026-12-10 chose the text). */
 static u32 igt_cut_done;   /* (this recorded scene's rest is already counted: rando_cut_skip) */
@@ -57,12 +57,41 @@ void rando_cut_skip(void)
     igt_cut_done = 1;
 }
 
+/* The run's end (user, 2026-12-18: the frame the final boss dies, not after his scene). [V code] every enemy's defeat calls
+ * fn_c5ad0 in the step that starts its dying state (Akumu 0xcdb1e): actor +0x98 (how many to beat, from its entry, >= 1) goes
+ * down, 0 = beaten; the group's "all beaten" (condition 13, flag 0x20) comes 60 frames later for Akumu. The boss group = 0890's
+ * group 0, whatever boss the Bosses row put in it: its spawned list, mission object 9 +0x218 -> { handles, count }.
+ * A member that's gone counts as neither (they go one by one when the mission is left); a boss alive with the clock
+ * stopped = a retry after a defeat: it goes on. */
+static void igt_final(void)
+{
+    u8 *mo = game_object(9);
+    const u32 *l = mo ? *(const u32 **)(mo + 0x218) : 0;
+    if (!rando_cur.active || on_title() || cur_mission() != 890 || !l || !l[0])
+        return;
+    u32 dead = 0;
+    for (u32 i = 0; i < l[1] && i < 16; i++) {
+        u8 *a = game_object(((const int *)l[0])[i]);
+        if (!a)
+            continue;
+        if (*(int *)(a + 0x98) > 0) {
+            rando_cur.igt &= 0x7FFFFFFFu;
+            return;
+        }
+        dead = 1;
+    }
+    if (dead)
+        rando_cur.igt |= 0x80000000u;
+}
+
 void rando_igt(u8 *g)   /* (hook 0x12418 in fn_123e0, before its state switch: recolour.py RANDO_HOOKS "igt") */
 {
     if (!g)
         return;
     if (*(u32 *)(g + 0x48) || *(u32 *)(g + 0x4c))
         igt_cut_done = 0;   /* (loading: the skipped scene is gone) */
+    else
+        igt_final();
     if (!igt_runs())
         return;
     if (*(u32 *)(g + 0x40) || *(u32 *)(g + 0x44) || *(u32 *)(g + 0x148) || *(u32 *)(g + 0x14c) || *(u32 *)(g + 0x150)

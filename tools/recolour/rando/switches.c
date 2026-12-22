@@ -22,13 +22,14 @@ static u32 switch_draw(const struct rando_run *r, int s)
 static void mission_switches(const struct rando_run *r, u8 *d, u32 m)
 {
     if (m == 750 && r->opt[F_DEVICES]) {   /* (user: the bomb's two timers, 30 minutes, node 83, blue then red: by the phase's devices) */
+        /* (Difficulty Hard: 3:45-5:00, 5 s a device, user 2026-12-20; FRZ_TIME) */
         static const u16 secs[17] = { 0, 360, 384, 408, 432, 456, 480, 504, 528, 552, 576, 600, 624, 648, 672, 696, 720 };   /* (6:00 + 24 s a device: 16 = 12:00, user) */
         u8 *n = d + rd32le(d + 388);
         u32 key = 0;
         for (u32 k = rd32le(d + 392); k; k--, n += 84)
             if (rd32le(n + 16) == 83 && rd32le(n + 20) == 1800) {
                 rando_init(r->seed, F_DEVICES, key++);
-                wr32le(n + 20, secs[1 + below(16)]);
+                wr32le(n + 20, FRZ_TIME(r, secs, 1 + below(16)));
             }
         n = d + rd32le(d + 388);
         for (u32 k = rd32le(d + 392); k; k--, n += 84)

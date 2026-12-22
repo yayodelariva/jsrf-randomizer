@@ -64,4 +64,14 @@ def guides_apply(seed, opt, d, m):
             kind = exitshuffle.GUIDE_KIND.get(sl[q]["stage"], 23)
             if kind != 23 and q in slot_kinds():   # (a door's own label: arrow and pause map)
                 kind = slot_kinds()[q]
+        if kind == 23:   # (a door holding a story exit into a level outside its chapter names it: Ch7 Sewage [26] -> FRZ, user 2026-12-20)
+            for n, v, *_ in exitshuffle.rando_map()["stories"]:
+                vp = sl[v]["vpair"]
+                if n != ci or vp >= len(sl) or sl[vp]["usable"] >> ci & 1 \
+                        or exitshuffle.story_door(seed, opt[F_EXITS], n, v) != s:
+                    continue
+                kind = exitshuffle.GUIDE_KIND.get(sl[vp]["stage"], 23)
+                if kind != 23 and vp in slot_kinds():
+                    kind = slot_kinds()[vp]
+                break
         struct.pack_into("<I", d, off, (0 if kind == 23 else 12 + kind) if fl else kind)   # (fl: a pause-map label)

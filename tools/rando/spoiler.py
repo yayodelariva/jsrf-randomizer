@@ -11,7 +11,7 @@ from rando.settings import (
     F_TRAFFIC, F_TRAILS, F_TRICKS, F_TUTORIAL, F_UNLOCKS, GANGS, OPT_NAMES, PAGES, ROWS, SITE_RIVAL, SITE_SPOT,
     SITE_UNLOCK, settings_code)
 from rando.prep.enemies import ARMY, ARMY_CARS, ARMY_CAR_SRC, ARMY_TANKS, KIBO, KIBO_VANILLA, SPOT, SPOT_SIDES
-from rando.prep.tanks import FRZ_SECS, SWITCH_MAX, SWITCH_POOL, SWITCH_SETS, SWITCH_WORTH, switch_marks
+from rando.prep.tanks import SWITCH_MAX, SWITCH_POOL, SWITCH_SETS, SWITCH_WORTH, frz_secs, switch_marks
 from rando.prep.tags import TAG_CLASSES
 from rando.prep.goals import UNLOCK_GOALS
 from rando.prep.tutorial import TUTORIAL_LESSONS
@@ -294,7 +294,7 @@ def fights(out, seed, opt):
     if not opt[F_FIGHTS]:
         return
     import fights as F
-    out += ["", "Fights (foot units; yellow / blue cans back after 10 s in these but 0750, rando.c fight_cans):"]
+    out += ["", "Fights (foot units; yellow / blue cans back after 10 s in these but 0750, and in the FRZ boss fight 0751, rando.c fight_cans):"]
     for m, *_ in sorted(t["fights"]):
         a = mission_file("%04d" % m)
         b = apply(seed, [0] * F_FIGHTS + [opt[F_FIGHTS]] + [0] * (len(FEATURES) - F_FIGHTS - 1), a, m)
@@ -550,7 +550,7 @@ def devices(out, seed, opt):
             continue
         pool = SWITCH_POOL.get((sm, entry), total)
         n, keep = switch_pick(seed, key, SWITCH_MAX.get((sm, entry), total), feat, pool)
-        clock = f", timer {FRZ_SECS[n] // 60}:{FRZ_SECS[n] % 60:02d}" if sm == 750 else ""
+        clock = f", timer {frz_secs(n, opt) // 60}:{frz_secs(n, opt) % 60:02d}" if sm == 750 else ""
         src = f"of all {pool} spots (blue and red)" if pool != total else f"of the vanilla {total}"
         out += ["", f"{names[(sm, entry)]}: spray {n} {src}{clock}:"]
         es = F.entries(mission_file(f"{sm:04d}"))

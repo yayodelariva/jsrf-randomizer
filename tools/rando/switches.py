@@ -3,7 +3,7 @@ import struct
 
 from rando.settings import F_DEVICES, F_SWITCHES, F_TANKS
 from rando.rng import Rng
-from rando.prep.tanks import FRZ_GATE, FRZ_SECS, SWITCH_MAX, SWITCH_POOL, SWITCH_SETS, TANK_GOALS
+from rando.prep.tanks import FRZ_GATE, SWITCH_MAX, SWITCH_POOL, SWITCH_SETS, TANK_GOALS, frz_secs
 from rando.tables import tables
 
 
@@ -78,7 +78,7 @@ def switches_apply(seed, opt, d, m):
         key = 0
         for n in nodes(d):
             if n["block"] == 388 and n["type"] == 83 and n["args"][0] == 1800:
-                struct.pack_into("<i", d, n["offset"] + 20, FRZ_SECS[switch_pick(seed, key, 16, F_DEVICES)[0]])
+                struct.pack_into("<i", d, n["offset"] + 20, frz_secs(switch_pick(seed, key, 16, F_DEVICES)[0], opt))
                 key += 1
         for n in nodes(d):   # (the phase-1 gate's spawn -> an empty delay: the whole level in both phases, user)
             if n["block"] == 388 and n["type"] == 98 and n["args"][0] == FRZ_GATE:

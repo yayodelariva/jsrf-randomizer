@@ -14,7 +14,7 @@ from mission_bin import tag_objects
 from mission_dat import read_spots
 from mission_header import MISSION_DIR, stage_of
 from tagmove import Collision
-from rando.settings import F_DEVICES, F_SWITCHES, ROOT
+from rando.settings import F_DEVICES, F_DIFF, F_SWITCHES, ROOT
 
 TANK_CENTERS = 60.0   # (cluster centres this far apart; clusters may overlap: user)
 TANK_CLEAR = 20.0     # (a new tank this far from the vanilla ones)
@@ -230,3 +230,9 @@ def devices_prep(t, read):
 
 
 FRZ_SECS = {n: 360 + 24 * (n - 1) for n in range(1, 17)}   # (user, 2026-11-11: 1 = 6:00 ... 16 = 12:00, +24 s a device)
+FRZ_HARD_BASE, FRZ_HARD_STEP = 225, 5   # (Difficulty Hard: 1 = 3:45 ... 16 = 5:00, 5 s a device: user 2026-12-20; was 2:15 less, 2026-12-18)
+
+
+def frz_secs(n, opt):
+    """The timer of a phase with n devices (rando.c mission_switches)."""
+    return FRZ_HARD_BASE + FRZ_HARD_STEP * (n - 1) if len(opt) > F_DIFF and opt[F_DIFF] else FRZ_SECS[n]

@@ -9,7 +9,7 @@ from rando.prep.enemies import army_prep, kibo_prep, spot_prep
 from rando.prep.clutch import clutch_prep
 from rando.prep.drone_marks import drone_prep
 from rando.prep.tanks import devices_prep, tanks_prep
-from rando.prep.fixes import garam_void_prep, gouji_first, lesson_demo_prep, pj_intro_prep, shortcut_prep, tech_prep
+from rando.prep.fixes import garam_start_prep, garam_void_prep, gouji_first, lesson_demo_prep, pj_intro_prep, shortcut_prep, tech_prep
 from rando.prep.challenges import banner_prep, chal_prep
 from rando.prep.tags import tag_variants_prep, tags_prep
 from rando.prep.souls import soul_pool
@@ -117,6 +117,7 @@ def build_tables():
     tags_prep(t, read)
     tag_variants_prep(t)   # (replaces the tag missions with layout.py copies: edits before it are lost)
     garam_void_prep(t, read)   # (adds a node to 0361's block 372: before anything keeps a node offset)
+    garam_start_prep(t)   # (0360's zones, +372 and +380: before any node offset is kept, too)
     # (Level exits, v0.5, first (its record / start point indices): closed doors opened, story gates out (rando.c door_exit checks
     # them), send-back zones as doors. Before goals_prep: edit_file grows +380 (the new doors' zone conditions), +396, +372, so the
     # goals' AND offsets recorded before it pointed at the old copy of +380: user 2026-12-04, GC1d: Chuo's "Win the fight" / Special

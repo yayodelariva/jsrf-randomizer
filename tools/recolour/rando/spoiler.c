@@ -594,10 +594,11 @@ static void sp_story(const struct rando_run *r)
             spf_s(s == 1 ? "  blue: spray " : "  red: spray ");
             spf_num((int)n);
             spf_s(" of 16 spots (blue and red), timer ");
-            spf_num(secs[n] / 60);
+            const u32 tm = FRZ_TIME(r, secs, n);
+            spf_num(tm / 60);
             spf_c(':');
-            spf_c((char)('0' + secs[n] % 60 / 10));
-            spf_c((char)('0' + secs[n] % 10));
+            spf_c((char)('0' + tm % 60 / 10));
+            spf_c((char)('0' + tm % 60 % 10));
             spf_nl();
         }
     }

@@ -68,4 +68,4 @@ XMUS_DIR = "setlists"   # (the user's files; spec "expanded_music": ship them in
 # (the user's copyrightsongs.txt). Expanded files by pair (a C / D or E / F file plays its partner's half too); the
 # vanilla setlists: s_set_02a / b, 05a / b, 08a / b (user, 2026-11-18)
 XMUS_CLEAN = {2, 3, 10, 11, 28, 29, 30, 31}   # (s_set_01e/f, 03e/f, 09c/d, 09e/f)
-CR_BGM = {0x1a, 0x1f, 0x22, 0x29, 0x2f, 0x3e, 0x3f, 0x41, 0x42, 0x47, 0x48}   # (aisle10, birthday, intent, model; the setlists with them (the user's song list.txt): s_set_02a / b, 05a / b, 08a / b; set_04 = the Sewage setlist has aisle 10, user 2026-11-26)
+CR_BGM = {0x1a, 0x1f, 0x22, 0x29, 0x2f, 0x3e, 0x3f, 0x41, 0x42, 0x47, 0x48, 0x49, 0x4a}   # (aisle10, birthday, intent, model; the setlists with them (the user's song list.txt): s_set_02a / b, 05a / b, 08a / b, 09a / b (intent at 19:28 / 6:01: found in the audio, 2026-12-18, seed 4c824388); set_04 = the Sewage setlist has aisle 10, user 2026-11-26)

@@ -176,6 +176,7 @@ void rando_load_slot(u32 slot, int failed)
     if (failed || slot >= 3)
         return;
     rando_cur = rfile.slot[slot];   /* (no run in that slot: active 0, all vanilla) */
+    rando_cur.igt &= 0x7FFFFFFFu;   /* (a beaten game's save: its clock goes on from the final time, user 2026-12-18: 100% runs) */
     apply_run();
     rando_spoiler_file();   /* (SPOILER.TXT: the loaded run's, v0.9) */
 }
