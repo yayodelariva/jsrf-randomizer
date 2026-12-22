@@ -60,6 +60,7 @@
 #include "rando/files.c"             /* the panel's backdrop, file opens, free memory, the cache partitions */
 #include "rando/frame_checks.c"      /* per-frame checks: Jet Tech scores, the Terror Drones' turns */
 #include "rando/logs.c"              /* CRASH / FREEZE / STALL / STATE.TXT */
+#include "rando/triggers.c"          /* TRIGGER.TXT: triggers passed without being counted */
 #include "rando/debug_lines.c"       /* the lines on screen: every build's, the debug builds' */
 #include "rando/pixel_text.c"        /* text without the game's renderer, the disc error */
 #include "rando/counters.c"          /* the frame rate, Graffiti Stops, sprayed tags and devices */

@@ -9,7 +9,10 @@ void rando_frame(void)
         *(u32 *)0x27dcdc = (u32)(unsigned long)rando_crash_filter;
     if (rd_debug) {
         rd_wd_frame();   /* (the freeze watchdog, debug builds) */
+        if (rd_state_req == 2)
+            tg_flush(0);   /* (with STATE.TXT) */
         rd_state_frame();   /* (STATE.TXT, LT + RT + D-pad Down + B) */
+        tg_frame_poll();   /* (TRIGGER.TXT) */
     }
     if (rd_flame_lab)
         flame_lab_frame();

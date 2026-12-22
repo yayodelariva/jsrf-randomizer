@@ -7,7 +7,7 @@ A free, unofficial randomizer for Jet Set Radio Future (xemu, Cxbx-Reloaded, ori
 You need your own unmodified copy of the game. No game is included here, and this project isn't affiliated with SEGA.
 Bugs: tell us on [Discord](https://discord.gg/bdkSFfMgAa) or open an [issue](https://github.com/yayodelariva/jsrf-randomizer/issues), with the logs folder made by the patcher.
 
-To play, use the patcher from the page. The rest of this file is about the source code, as of v0.9.1 Beta.
+To play, use the patcher from the page. The rest of this file is about the source code, as of v0.9.2 Beta.
 
 ## What's here
 
@@ -31,9 +31,9 @@ Needs Python 3 with Pillow, gcc (x86, able to compile with `-m32`) and binutils.
 
 1. Put the USA game here as a trimmed ISO named `JSRF - Jet Set Radio Future (USA).xiso.iso`.
 2. Extract it: `python3 tools/xiso.py extract "JSRF - Jet Set Radio Future (USA).xiso.iso" extracted`
-3. Build: `python3 tools/rando_ingame.py build layouts/RANDO_V091_beta_release.json`
+3. Build: `python3 tools/rando_ingame.py build layouts/RANDO_V092_beta_release.json`
 
-The result is `out/JSRF_RANDO_V091_beta_release.xiso.iso`; its `default.xbe` and edited files are in `out/layouts/`.
+The result is `out/JSRF_RANDO_V092_beta_release.xiso.iso`; its `default.xbe` and edited files are in `out/layouts/`.
 
 | Command | What it does |
 |---|---|

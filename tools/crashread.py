@@ -25,7 +25,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
-LOGS = ("CRASH.TXT", "FREEZE.TXT", "STALL.TXT", "STATE.TXT", "JSRFFAIL.TXT")
+LOGS = ("CRASH.TXT", "FREEZE.TXT", "STALL.TXT", "STATE.TXT", "TRIGGER.TXT", "JSRFFAIL.TXT")
 GAME = (0x11000, 0x1c3000)
 OURS = (0x2a1000, 0x310000)
 STARTS = os.path.join(ROOT, "out", "fn_starts.txt")

@@ -1761,8 +1761,8 @@ static void run(const char *game_in, const char *out_in, int iso_out)
  *     reader as tools/fatx_read.py: the qcow2 L1 / L2 tables, FATX at 0xABE80000);
  *   - Cxbx-Reloaded: its EmuDisk folder (or Partition1, or TDATA\5345000a itself): plain files.
  * Returns the number of logs copied, -1 with err_msg set. */
-static const char *const LOG_NAMES[] = { "CRASH.TXT", "FREEZE.TXT", "STALL.TXT", "STATE.TXT", "JSRFFAIL.TXT", "JSRFLOG.TXT", "SPOILER.TXT" };
-#define LOG_N 7   /* (SPOILER.TXT: every rando build since v0.9, the last New Game / loaded run's spoiler log) */
+static const char *const LOG_NAMES[] = { "CRASH.TXT", "FREEZE.TXT", "STALL.TXT", "STATE.TXT", "TRIGGER.TXT", "JSRFFAIL.TXT", "JSRFLOG.TXT", "SPOILER.TXT" };
+#define LOG_N 8   /* (SPOILER.TXT: every rando build since v0.9, the last New Game / loaded run's spoiler log) */
 #define FX_E 0xABE80000ULL
 #define FX_E_SIZE 0x1312D6000ULL
 typedef struct {

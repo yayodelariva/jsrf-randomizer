@@ -416,10 +416,38 @@ static __attribute__((stdcall)) u32 rd_wd_thread(void *arg)
 /* STATE.TXT (every debug build; user 2026-12-02: for soft-locks, where frames keep coming so the watchdog never fires:
  * a black screen that never ends, a goal that never completes). LT + RT + D-pad Down held, press B (rando_pad): the next
  * frame's debug text is captured as drawn (recolour.c text(), rd_cap), then written with the header, mission, seed, the
- * last missions, the player line, MEM, the paused flag and the save's story flags (save state +0x18, 64 words = flags
+ * last missions, the player line, the lap line, MEM, the paused flag and the save's story flags (save state +0x18, 64 words = flags
  * 0-2047, hex); "STATE.TXT saved" shows for 2 s. Written to T:\STATE.TXT, beside CRASH.TXT / FREEZE.TXT. */
 static char rd_state_cap[3072], rd_state_buf[6144];
 static u32 rd_state_k;   /* (captures this boot: STATE<k>.TXT) */
+
+/* the race / Jet Dash lap counter (2026-12-22, a player's report: an extra lap; testruns.md "A missed gate costs a whole
+ * lap"): "lap 0 gate 57/144 at x y z" = the player's laps (+0x4c, condition 19's), the gate the counter waits for (+0x44, from
+ * 0) of the tracked list's, and that gate's point. "lap -" = no tracked list. The lap object: the skater body +0x101c; the
+ * lists: lap_manager 0x1fb8e8 +4 (records of 0x6c, count +4, tracked +8, next +0x10). */
+static char *rd_lap_line(char *o)
+{
+    o = put(o, "lap ");
+    u8 *pl = GAME_PTR ? game_object(0xc) : 0;
+    if (pl)
+        pl = game_object((int)*(u32 *)(pl + 0x8d4));
+    const u8 *lap = pl ? *(u8 **)(pl + 0x101c) : 0, *list = *(u8 **)(0x1fb8e8 + 4);
+    while (list && !*(u32 *)(list + 8))
+        list = *(u8 **)(list + 0x10);
+    if (!lap || !list)
+        return put(o, "-");
+    u32 gate = *(u32 *)(lap + 0x44), n = *(u32 *)(list + 4);
+    o = put_num(o, *(int *)(lap + 0x4c));
+    o = put_num(put(o, " gate "), (int)gate);
+    o = put_num(put(o, "/"), (int)n);
+    if (gate < n) {
+        const float *p = (const float *)(*(u8 **)list + 0x6c * gate + 0x60);
+        o = put(o, " at");
+        for (int i = 0; i < 3; i++)
+            o = put_num(put(o, " "), (int)p[i]);
+    }
+    return o;
+}
 
 static void rd_state_write(void)
 {
@@ -434,6 +462,8 @@ static void rd_state_write(void)
     o = rd_log_line(o, 8);
     o = put(o, "\r\n");
     o = rd_player_line(o);
+    o = put(o, "\r\n");
+    o = rd_lap_line(o);
     o = put(o, "\r\n");
     o = rd_mem_line(o);
     o = put(o, "\r\nflags");

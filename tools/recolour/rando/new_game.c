@@ -25,6 +25,27 @@ void gw_slots(u32 m)
         }
 }
 
+/* a gang's graffiti with the gang, however it was unlocked (user 2026-12-22: No. 120 can't be had when Zero Beat is the starter or
+ * a challenge's unlock). The game gives Poison Jam's, the Immortals' and Zero Beat's five only on the Test Run results that
+ * unlock them (fn_11a8b0, tables 0x21c234 / 0x21c248 / 0x21c25c, pause list positions 12 / 14 / 19). At every mission read, so
+ * saves made before get theirs too. Only the collected list (+0xf8), not the copy the story's soul gates count (+0x118,
+ * condition 29: 0250 25, 0700 40): a starter gang doesn't open them early. */
+static void gang_graffiti(void)
+{
+    static const u8 pos[3] = { 12, 14, 19 };
+    if (!rando_cur.active)
+        return;
+    for (int g = 0; g < 3; g++) {
+        u32 c = ((const u32 *)0x21c450)[pos[g]];
+        if (!(*(u32 *)(SAVE_STATE + 0x14) >> (c & 31) & 1))
+            continue;
+        for (int i = 0; i < 5; i++) {
+            u32 id = ((const u32 *)0x21c234)[5 * g + i];
+            ((u32 *)(SAVE_STATE + 0xf8))[id >> 5 & 7] |= 1u << (id & 31);
+        }
+    }
+}
+
 u32 rando_starter(const struct rando_run *r)
 {
     int n = pool_len(rd_starters);

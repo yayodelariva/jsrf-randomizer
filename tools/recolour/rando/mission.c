@@ -1,5 +1,7 @@
 /* The mission read hook. A part of rando.c, which includes them all in order (one unit). */
 
+static void gang_graffiti(void);   /* (new_game.c) */
+
 /* hook 0x3059d: obj = the loader (esi) */
 void rando_mission(u8 *obj)
 {
@@ -45,6 +47,7 @@ void rando_mission(u8 *obj)
     rd_cur_mission = buf ? used : 0xFFFF;
     rd_cur_raw = m;
     rd_tech_done = 0;
+    gang_graffiti();
     extern void unrail_drop(void);
     unrail_drop();   /* (a door's rail end never reaches the next level's arrival) */
     extern u32 rd_gw_armed_reset(void);
